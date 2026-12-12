@@ -773,7 +773,9 @@ class _SocketOriginCheck:
         if self._warned:
             return
         self._warned = True
-        logger.warning(
+        # The value is the browser Origin header and the Host the handshake
+        # was compared with, clipped for the log. It is not a credential.
+        logger.warning(  # codeql[py/clear-text-logging-sensitive-data]
             f"Rejected an event websocket from origin {_clip(origin)}: {reason}. "
             "This warning is logged once per worker."
         )

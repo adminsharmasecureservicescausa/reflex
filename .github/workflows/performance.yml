@@ -44,7 +44,10 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras --dev
 
+      # CodSpeed upload needs CODSPEED_TOKEN. Forks that do not have that
+      # secret still run the same pytest selection without uploading.
       - name: Run benchmarks
+        if: ${{ secrets.CODSPEED_TOKEN != '' }}
         uses: CodSpeedHQ/action@af75f77f17a054769abefaa42fe8dc2975469b5f # v5.6.3
         with:
           mode: simulation
@@ -55,6 +58,12 @@ jobs:
             set -e
             uv run pytest -v tests/benchmarks/test_compilation.py tests/benchmarks/test_evaluate.py --codspeed
             uv run pytest -v tests/benchmarks --ignore=tests/benchmarks/test_compilation.py --ignore=tests/benchmarks/test_evaluate.py --codspeed
+      - name: Run benchmarks without CodSpeed
+        if: ${{ secrets.CODSPEED_TOKEN == '' }}
+        run: |
+          set -e
+          uv run pytest -v tests/benchmarks/test_compilation.py tests/benchmarks/test_evaluate.py
+          uv run pytest -v tests/benchmarks --ignore=tests/benchmarks/test_compilation.py --ignore=tests/benchmarks/test_evaluate.py
 
       - name: Run event-loop and wire-size smoke
         run: >-

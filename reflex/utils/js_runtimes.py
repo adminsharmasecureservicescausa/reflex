@@ -4,6 +4,7 @@ import functools
 import json
 import logging
 import os
+import re
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
@@ -20,6 +21,48 @@ from reflex.utils import console, frontend_skeleton, net, path_ops, processes
 from reflex.utils.prerequisites import get_web_dir, windows_check_onedrive_in_path
 
 logger = logging.getLogger(__name__)
+
+# Node prints pre-releases as ``v27.0.0-alpha.0.3.0``. packaging accepts
+# ``v24.0.0-rc.1`` but not an alpha whose prerelease has more than one dot.
+_NODE_PRERELEASE = re.compile(
+    r"v?(?P<release>\d+\.\d+\.\d+)-(?P<kind>alpha|beta|rc)\.(?P<pre>\d+)"
+    r"(?:\.(?P<dev>\d+))?(?:\.\d+)*\Z"
+)
+_NODE_PRERELEASE_KIND = {"alpha": "a", "beta": "b", "rc": "rc"}
+
+
+def parse_runtime_version(raw: str) -> version.Version | None:
+    """Parse a Node or Bun ``--version`` string.
+
+    Node pre-releases such as ``v27.0.0-alpha.0.3.0`` are not PEP 440. The
+    first extra numeric segment becomes a ``.dev`` release so the runtime
+    still counts as installed.
+
+    Args:
+        raw: The text a runtime prints for ``--version``, or a dist-index
+            version.
+
+    Returns:
+        The parsed version, or None when the text is not a version.
+    """
+    text = raw.strip()
+    match: re.Match[str] | None = None
+    try:
+        return version.parse(text)
+    except version.InvalidVersion:
+        match = _NODE_PRERELEASE.fullmatch(text)
+    if match is None:
+        return None
+    pep = (
+        f"{match.group('release')}{_NODE_PRERELEASE_KIND[match.group('kind')]}"
+        f"{match.group('pre')}"
+    )
+    if match.group("dev") is not None:
+        pep = f"{pep}.dev{match.group('dev')}"
+    try:
+        return version.parse(pep)
+    except version.InvalidVersion:
+        return None
 
 
 def check_node_version() -> bool:
@@ -50,19 +93,20 @@ def _get_version_of_executable(
         return None
     try:
         result = processes.new_process([executable_path, version_arg], run=True)
-        if result.returncode != 0:
-            logger.error(
-                f"Failed to run {executable_path} {version_arg} to get version. Return code: {result.returncode}. Standard error: {result.stderr!r}."
-            )
-            return None
-        return version.parse(result.stdout.strip())
     except (FileNotFoundError, TypeError):
         return None
-    except version.InvalidVersion as e:
-        logger.warning(
-            f"The detected version of {executable_path} ({e.args[0]}) is not valid. Defaulting to None."
+    if result.returncode != 0:
+        logger.error(
+            f"Failed to run {executable_path} {version_arg} to get version. Return code: {result.returncode}. Standard error: {result.stderr!r}."
         )
         return None
+    parsed = parse_runtime_version(result.stdout)
+    if parsed is None:
+        logger.warning(
+            f"The detected version of {executable_path} ({result.stdout.strip()!r}) is not valid. Defaulting to None."
+        )
+        return None
+    return parsed
 
 
 @once

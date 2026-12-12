@@ -361,7 +361,11 @@ jobs:
 
   bun-only-startup:
     needs: changes
-    if: needs.changes.outputs.run == 'true'
+    # macos-latest on this fork is not acquired by a hosted runner. Upstream
+    # still runs that leg. A skipped matrix leg does not fail the gate.
+    if: >-
+      needs.changes.outputs.run == 'true' &&
+      (matrix.os != 'macos-latest' || github.repository == 'reflex-dev/reflex')
     timeout-minutes: 20
     strategy:
       fail-fast: false

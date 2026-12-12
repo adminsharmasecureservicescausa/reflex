@@ -804,6 +804,25 @@ def test_check_headings_rejects_a_new_heading(config: Config, repo: Path) -> Non
         commands.cmd_check_headings(config, base)
 
 
+def test_check_headings_accepts_a_heading_that_already_has_a_tag(
+    config: Config, repo: Path
+) -> None:
+    """A new heading whose git tag already exists is not a publish trigger."""
+    set_changelog(
+        config, "mypkg", "## v1.0.0 (2026-01-01)\n\nNo significant changes.\n"
+    )
+    commit_all(repo)
+    base = git(repo, "rev-parse", "HEAD").strip()
+    set_changelog(
+        config,
+        "mypkg",
+        "## v1.1.0 (2026-02-02)\n\nNo significant changes.\n\n"
+        "## v1.0.0 (2026-01-01)\n\nNo significant changes.\n",
+    )
+    git(repo, "tag", "v1.1.0")
+    commands.cmd_check_headings(config, base)
+
+
 def test_check_headings_allows_editing_published_sections(
     config: Config, repo: Path
 ) -> None:

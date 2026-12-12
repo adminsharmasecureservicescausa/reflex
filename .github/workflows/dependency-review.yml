@@ -6,6 +6,9 @@ permissions:
 
 jobs:
   dependency-review:
+    # The review action errors unless Dependency graph is enabled. Upstream
+    # has it. This fork does not, and enabling it is a repository setting.
+    if: github.repository == 'reflex-dev/reflex'
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout Repository"
