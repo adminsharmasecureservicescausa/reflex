@@ -5,11 +5,12 @@ from __future__ import annotations
 from collections.abc import Generator
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 from playwright.sync_api import Page, expect
 
 from reflex.testing import AppHarness
+from reflex.utils.js_runtimes import parse_runtime_version
 
 
 def TestNodeVersionApp():
@@ -58,12 +59,15 @@ def test_node_version(node_version_app: AppHarness, page: Page):
     """
 
     def get_latest_node_version():
-        response = httpx.get("https://nodejs.org/dist/index.json")
+        response = httpx2.get("https://nodejs.org/dist/index.json")
         versions = response.json()
 
-        # Assuming the first entry in the API response is the most recent version
+        # The dist index lists Node pre-releases as ``v27.0.0-alpha.0.3.0``.
+        # The app shows the PEP 440 form ``get_node_version`` parses that to.
         if versions:
-            return versions[0]["version"]
+            parsed = parse_runtime_version(versions[0]["version"])
+            assert parsed is not None
+            return f"v{parsed}"
         return None
 
     assert node_version_app.frontend_url is not None

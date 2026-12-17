@@ -7,6 +7,16 @@ import pytest
 
 from reflex.utils import js_runtimes
 
+
+def test_parse_runtime_version_accepts_node_alpha_builds():
+    """Node 27 alphas with a dotted prerelease stay a real version."""
+    assert (
+        str(js_runtimes.parse_runtime_version("v27.0.0-alpha.0.3.0")) == "27.0.0a0.dev3"
+    )
+    assert str(js_runtimes.parse_runtime_version("v22.14.0")) == "22.14.0"
+    assert js_runtimes.parse_runtime_version("not-a-version") is None
+
+
 BUN_PATH = Path("/usr/bin/bun")
 NPM_PATH = Path("/usr/bin/npm")
 

@@ -740,8 +740,9 @@ def cmd_check_headings(config: Config, base_ref: str) -> None:
     """Fail when the working tree adds changelog version headings vs a base ref.
 
     A merged version heading without a git tag is a real publish trigger, so new
-    headings must come from the Dispatch release workflow. The guard uses the
-    same parser the release pipeline publishes from, so the two cannot disagree.
+    headings must come from the Dispatch release workflow. A heading that
+    already has its package tag is published and is left alone. The guard uses
+    the same parser the release pipeline publishes from, so the two cannot disagree.
 
     Args:
         config: The repository configuration.
@@ -760,7 +761,14 @@ def cmd_check_headings(config: Config, base_ref: str) -> None:
         errors.extend(
             f"{rel_path}: adds version heading '## {section.label}' (v{section.version})"
             for section in parse_sections(path.read_text(encoding="utf-8"))[1]
-            if section.version is not None and section.version not in known
+            if section.version is not None
+            and section.version not in known
+            # A heading whose tag is already in the repository is not a
+            # publish trigger: release-from-changelog only publishes versions
+            # that have no tag. Fork syncs carry upstream's published headings.
+            and not tag_exists(
+                config.root, config.tag_for(package, str(section.version))
+            )
         )
     if errors:
         for message in errors:
