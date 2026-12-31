@@ -30,14 +30,7 @@ permissions:
 # Policy: --min-runs 6 --max-runs 10 --min-time 10: at least 6 timed runs per
 # instance (the fewest with a median CI), up to 10 for samples under 1 s.
 
-on:
-  schedule:
-    - cron: "17 3 * * *"
-  workflow_dispatch:
-  # Remove and re-add the label to run again; a push does not re-run it.
-  pull_request:
-    types: [labeled]
-
+on: workflow_dispatch
 env:
   REFLEX_TELEMETRY_ENABLED: false
   REFLEX_CHECK_LATEST_VERSION: false
