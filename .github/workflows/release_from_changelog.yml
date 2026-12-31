@@ -28,11 +28,7 @@ name: Release from changelog
 # on-push workflows) and for manual re-checks; it runs against the branch it
 # is dispatched on.
 
-on:
-  push:
-    branches: ["main", "r/pre-**", "r/hotfix/**"]
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions:
   contents: read
 
