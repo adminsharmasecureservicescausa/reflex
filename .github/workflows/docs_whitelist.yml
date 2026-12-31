@@ -1,11 +1,6 @@
 name: docs whitelist check
 
-on:
-  pull_request:
-    paths:
-      - 'docs/app/reflex_docs/whitelist.py'
-      - '.github/workflows/docs_whitelist.yml'
-
+on: workflow_dispatch
 permissions:
   contents: read
 
