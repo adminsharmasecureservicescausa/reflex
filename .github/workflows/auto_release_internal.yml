@@ -10,19 +10,7 @@ name: Auto-release internal packages
 # pushed after a successful upload. Like every publish, the upload itself waits
 # for approval by the pypi environment's required reviewers.
 
-on:
-  push:
-    branches: ["main"]
-    paths:
-      - "packages/reflex-components-internal/src/**"
-      - "packages/reflex-site-shared/src/**"
-  workflow_dispatch:
-    inputs:
-      package:
-        description: "Internal package to release"
-        required: true
-        type: string
-
+on: workflow_dispatch
 permissions:
   contents: read
 
