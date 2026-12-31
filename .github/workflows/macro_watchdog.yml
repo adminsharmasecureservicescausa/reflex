@@ -8,11 +8,7 @@ permissions:
 # standard runner, cancels every run of a macro workflow whose job has waited
 # for a runner longer than QUEUED_LIMIT_MINUTES, and says so in its summary.
 
-on:
-  schedule:
-    - cron: "*/15 * * * *"
-  workflow_dispatch:
-
+on: workflow_dispatch
 concurrency:
   group: macro-watchdog
   cancel-in-progress: true
