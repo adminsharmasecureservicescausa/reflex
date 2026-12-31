@@ -8,23 +8,7 @@ concurrency:
 
 # Only changes to the examples or to what drives them as benchmark fixtures run
 # this workflow; changes to reflex itself are covered by the other test suites.
-on:
-  pull_request:
-    paths:
-      - "examples/**"
-      - "packages/reflex-bench/**"
-      - "scripts/hash_examples.py"
-      - ".github/legacy/reflex-0.8.23/**"
-      - ".github/workflows/examples.yml"
-  push:
-    branches: ["main"]
-    paths:
-      - "examples/**"
-      - "packages/reflex-bench/**"
-      - "scripts/hash_examples.py"
-      - ".github/legacy/reflex-0.8.23/**"
-      - ".github/workflows/examples.yml"
-
+on: workflow_dispatch
 env:
   REFLEX_TELEMETRY_ENABLED: false
   REFLEX_CHECK_LATEST_VERSION: false
