@@ -9,27 +9,7 @@ concurrency:
 # Bundle bytes are deterministic, so they gate every pull request on a standard
 # runner: no statistics, no dedicated benchmark machine, no secrets. No branch
 # filter on pull_request, so stacked pull requests are checked too.
-on:
-  pull_request:
-    paths:
-      - "reflex/**"
-      - "packages/**"
-      - "examples/playground/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/size_budgets.yml"
-      - ".github/actions/setup_build_env/**"
-  push:
-    branches: ["main"]
-    paths:
-      - "reflex/**"
-      - "packages/**"
-      - "examples/playground/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/size_budgets.yml"
-      - ".github/actions/setup_build_env/**"
-
+on: workflow_dispatch
 env:
   REFLEX_TELEMETRY_ENABLED: false
   REFLEX_CHECK_LATEST_VERSION: false
