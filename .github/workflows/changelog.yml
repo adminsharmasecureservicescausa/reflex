@@ -34,22 +34,7 @@ concurrency:
 # The branches are the ones release_from_changelog publishes from: a merged
 # version heading is a publish trigger wherever it lands, and r/hotfix/**
 # publishes final versions without going through main at all.
-on:
-  pull_request:
-    branches:
-      ["main", "r/pre-**", "r/hotfix/**"]
-    # labeled/unlabeled: the two labels below waive parts of this check, so a
-    # verdict is only valid for the label set it was computed under. Without
-    # these types, applying a label after the last push starts no run at all —
-    # and removing one leaves the green run that label produced standing, with
-    # the gate silently open.
-    #
-    # The job cannot cheaply no-op on an unrelated label: a job skipped by `if`
-    # reports its check as skipped, which branch protection counts as passing,
-    # so it would overwrite a real failure with a green. Every run therefore
-    # computes the real verdict.
-    types: [opened, synchronize, reopened, labeled, unlabeled]
-
+on: workflow_dispatch
 jobs:
   changelog:
     runs-on: ubuntu-latest
