@@ -47,29 +47,7 @@ run-name: Publish ${{ inputs.package }} ${{ inputs.version }}
 # - Optional: post-release-workflow names a workflow this one dispatches on
 #   every published tag, once the release exists.
 
-on:
-  workflow_call:
-    inputs:
-      package:
-        description: "Package to publish"
-        required: true
-        type: string
-      version:
-        description: "Target version (e.g. 1.2.3 or 1.2.3a1, no v prefix). Empty auto patch-bumps the newest tag — only for packages without a CHANGELOG.md."
-        required: false
-        type: string
-        default: ""
-  workflow_dispatch:
-    inputs:
-      package:
-        description: "Package to publish"
-        required: true
-        type: string
-      version:
-        description: "Target version (e.g. 1.2.3 or 1.2.3a1, no v prefix). Empty auto patch-bumps the newest tag — only for packages without a CHANGELOG.md."
-        required: false
-        default: ""
-
+on: workflow_dispatch
 permissions:
   contents: read
 
